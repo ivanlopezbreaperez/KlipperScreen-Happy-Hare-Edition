@@ -264,6 +264,7 @@ class BasePanel(ScreenPanel):
 
             # Limit the number of items according to resolution
             nlimit = int(round(log(self._screen.width, 10) * 5 - 10.5))
+            nlimit = max(nlimit, 6)
             n = 0
             if len(self._printer.get_tools()) > (nlimit - 1):
                 self.current_extruder = self._printer.get_stat("toolhead", "extruder")
@@ -334,6 +335,9 @@ class BasePanel(ScreenPanel):
         return True
 
     def get_icon(self, device, img_size):
+        # VORON_TEMPERATURE_LABELS
+        if device in ("temperature_sensor raspberry_pi", "temperature_sensor _ercfv2_mcu", "temperature_sensor octopus_pro"):
+            return None
         if device.startswith("extruder"):
             if self._printer.extrudercount > 1:
                 if device == "extruder":
@@ -524,6 +528,11 @@ class BasePanel(ScreenPanel):
                     elif self.titlebar_name_type == "short":
                         name = device.split()[1] if len(device.split()) > 1 else device
                         name = f"{name[:1].upper()}: "
+                name = {
+                    "temperature_sensor raspberry_pi": "R: ",
+                    "temperature_sensor _ercfv2_mcu": "E: ",
+                    "temperature_sensor octopus_pro": "H: ",
+                }.get(device, name)
                 self.titlebar_labels[device].set_label(f"{name}{temp:.0f}°")
 
         if (
